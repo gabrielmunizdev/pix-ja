@@ -7,8 +7,8 @@
 	'use strict';
 
 	var CFG = window.PJ_CONFIG || {};
-	var STORE_KEY = 'pj_lead_v2';
-	var TOTAL = 4; // etapas de pergunta; 5 = enviado
+	var STORE_KEY = 'pj_lead_v3';
+	var TOTAL = 3; // etapas de pergunta; 5 = enviado
 	var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	document.documentElement.classList.add('js');
@@ -205,21 +205,16 @@
 	var DDD = /^(1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|8[1-9]|9[1-9])$/;
 	function val(n) { return String(state[n] || '').trim(); }
 	var rules = {
-		1: function () { return val('intent') ? {} : { intent: 'Escolha uma opção para continuar.' }; },
-		2: function () {
-			var e = {};
-			if (val('car').length < 2) e.car = 'Informe a marca e o modelo.';
-			if (val('city').length < 2) e.city = 'Informe a cidade.';
-			return e;
-		},
-		3: function () { return val('deadline') ? {} : { deadline: 'Escolha um prazo.' }; },
-		4: function () {
+		1: function () { return {}; },
+		2: function () { return val('car').length < 2 ? { car: 'Informe o modelo e o ano.' } : {}; },
+		3: function () {
 			var e = {};
 			if (val('name').length < 2) e.name = 'Informe seu nome.';
 			var p = digits(val('phone'));
 			if (p.length < 10 || p.length > 11 || !DDD.test(p.slice(0, 2)) || (p.length === 11 && p.charAt(2) !== '9')) {
 				e.phone = 'Informe um WhatsApp válido com DDD. Ex.: (11) 99999-9999';
 			}
+			if (val('city').length < 2) e.city = 'Informe a cidade.';
 			if (!state.consent) e.consent = 'Para continuar, autorize o uso dos dados para a avaliação.';
 			return e;
 		}
@@ -286,7 +281,7 @@
 			nameEl.textContent = active.getAttribute('data-name');
 		}
 		progress.hidden = n > TOTAL;
-		nav.hidden = n > TOTAL;
+		nav.hidden = n > TOTAL || n === 1;
 		backBtn.hidden = n === 1;
 
 		// última etapa: o botão já envia para o WhatsApp
@@ -320,6 +315,16 @@
 
 	backBtn.addEventListener('click', function () { go(Math.max(1, current - 1)); });
 
+	/* etapa 1: um botão só, que já abre a etapa do veículo */
+	function start() {
+		state.intent = 'Quero vender meu carro';
+		save();
+		go(2);
+	}
+	var startBtn = form.querySelector('[data-start]');
+	if (startBtn) startBtn.addEventListener('click', start);
+
+
 	/* ---------- mensagem e envio ---------- */
 	function message() {
 		var p = digits(val('phone'));
@@ -328,9 +333,8 @@
 			'',
 			'Nome: ' + val('name'),
 			'WhatsApp: ' + maskPhone(p),
-			'Veículo: ' + val('car'),
-			'Cidade: ' + val('city'),
-			'Prazo para venda: ' + val('deadline')
+			'Veículo (modelo e ano): ' + val('car'),
+			'Cidade: ' + val('city')
 		];
 		if (val('intent') && val('intent').toLowerCase().indexOf('vender') === -1) lines.splice(2, 0, 'Objetivo: ' + val('intent'));
 		lines.push('', CFG.msgClose || 'Gostaria de continuar minha avaliação.');
@@ -340,7 +344,7 @@
 	function send() {
 		var link = waLink(message());
 		if (sendAgain) sendAgain.href = link;
-		track('pj_whatsapp_submit', { pj_deadline: val('deadline') });
+		track('pj_whatsapp_submit', {});
 		// dentro do clique: o navegador não bloqueia a nova aba
 		var win = window.open(link, '_blank', 'noopener');
 		if (!win) window.location.href = link;
@@ -356,7 +360,7 @@
 		if (!ticketCar) return;
 		ticketCar.textContent = val('car') || 'Seu carro';
 		ticketCar.classList.toggle('is-empty', !val('car'));
-		['city', 'deadline', 'name'].forEach(function (k) {
+		['city', 'name'].forEach(function (k) {
 			var dd = document.querySelector('[data-t="' + k + '"]');
 			if (!dd) return;
 			var v = val(k) || '—';
