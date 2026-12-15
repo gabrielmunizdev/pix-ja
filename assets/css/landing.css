@@ -893,22 +893,20 @@
 body.has-dock { --pj-dock-h: 4.75rem; }
 @media (min-width: 960px) { .pj-dock { display: none !important; } }
 
-/* ---------- botão flutuante do WhatsApp ---------- */
+/* ---------- botão flutuante do WhatsApp (visual oficial) ---------- */
 .pj-fab {
 	position: fixed;
 	right: max(1rem, env(safe-area-inset-right));
 	bottom: calc(1rem + env(safe-area-inset-bottom));
 	z-index: 44;
-	display: inline-flex;
-	align-items: center;
-	gap: 0;
-	height: 3.5rem;
-	min-width: 3.5rem;
-	padding: 0 1rem;
-	border: 1px solid var(--pj-lime);
-	border-radius: var(--pj-radius);
-	background: var(--pj-lime);
-	color: var(--pj-black);
+	display: grid;
+	place-items: center;
+	width: 3.75rem;
+	height: 3.75rem;
+	border-radius: 50%;
+	background: #25d366;
+	color: #fff;
+	box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
 	text-decoration: none;
 	transition:
 		bottom var(--pj-dur-2) var(--pj-ease),
@@ -916,33 +914,30 @@ body.has-dock { --pj-dock-h: 4.75rem; }
 		opacity var(--pj-dur-2) var(--pj-ease),
 		transform var(--pj-dur-2) var(--pj-ease);
 }
-.pj-fab::after {
-	/* canto roxo: a metade inferior do chevron da marca */
-	content: "";
-	position: absolute;
-	right: -1px; bottom: -1px;
-	width: 0.7rem; height: 0.7rem;
-	background: var(--pj-purple);
-	clip-path: polygon(100% 0, 100% 100%, 0 100%);
-}
-.pj-fab__icon { width: 1.5rem; height: 1.5rem; flex: none; }
+.pj-fab__icon { width: 2rem; height: 2rem; }
+.pj-fab:hover { background: #1ebe5b; transform: scale(1.06); }
+.pj-fab:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+/* rótulo como dica ao lado do botão (desktop) */
 .pj-fab__label {
-	max-width: 0;
-	overflow: hidden;
-	white-space: nowrap;
-	font-family: var(--pj-display);
+	position: absolute;
+	right: calc(100% + 0.75rem);
+	top: 50%;
+	padding: 0.45rem 0.7rem;
+	border-radius: var(--pj-radius);
+	background: #fff;
+	color: #111;
 	font-size: 0.85rem;
-	font-weight: 800;
-	font-style: italic;
-	font-variation-settings: "wdth" 110;
-	text-transform: uppercase;
-	transition: max-width var(--pj-dur-3) var(--pj-ease), margin var(--pj-dur-3) var(--pj-ease);
+	font-weight: 600;
+	white-space: nowrap;
+	opacity: 0;
+	transform: translate(6px, -50%);
+	pointer-events: none;
+	transition: opacity var(--pj-dur-2) var(--pj-ease), transform var(--pj-dur-2) var(--pj-ease);
 }
-.pj-fab:hover,
-.pj-fab:focus-visible { background: var(--pj-lime-hi); }
-.pj-fab:hover .pj-fab__label,
-.pj-fab:focus-visible .pj-fab__label { max-width: 12rem; margin-left: 0.6rem; }
-.pj-fab:focus-visible { outline-color: var(--pj-white); }
+@media (hover: hover) {
+	.pj-fab:hover .pj-fab__label,
+	.pj-fab:focus-visible .pj-fab__label { opacity: 1; transform: translate(0, -50%); }
+}
 
 /* sobe acima do CTA fixo do mobile e some enquanto o aviso de cookies está aberto */
 body.has-dock .pj-fab { bottom: calc(var(--pj-dock-h) + 0.75rem + env(safe-area-inset-bottom)); }
