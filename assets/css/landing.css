@@ -943,6 +943,10 @@ body.has-dock { --pj-dock-h: 4.75rem; }
 body.has-dock .pj-fab { bottom: calc(var(--pj-dock-h) + 0.75rem + env(safe-area-inset-bottom)); }
 body.pj-cookie-open .pj-fab { opacity: 0; transform: translateY(8px); pointer-events: none; visibility: hidden; }
 @media print { .pj-fab { display: none; } }
+@media (max-width: 959px) {
+	.pj-fab { width: 4.5rem; height: 4.5rem; }
+	.pj-fab__icon { width: 2.5rem; height: 2.5rem; }
+}
 @media (min-width: 960px) {
 	.pj-fab { right: 1.5rem; bottom: 1.5rem; }
 }
