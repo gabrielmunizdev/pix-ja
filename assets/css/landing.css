@@ -469,6 +469,7 @@
 	.pj-field--half { grid-column: span 3; }
 	.pj-field--city { grid-column: span 4; }
 	.pj-field--uf { grid-column: span 2; }
+	.pj-field--full { grid-column: 1 / -1; }
 }
 .pj-step[data-step="3"] .pj-field { margin-bottom: 1.75rem; }
 
