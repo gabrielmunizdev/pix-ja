@@ -360,10 +360,11 @@
 		if (!ticketCar) return;
 		ticketCar.textContent = val('car') || 'Seu carro';
 		ticketCar.classList.toggle('is-empty', !val('car'));
-		['city', 'name'].forEach(function (k) {
+		['city', 'name', 'phone'].forEach(function (k) {
 			var dd = document.querySelector('[data-t="' + k + '"]');
 			if (!dd) return;
-			var v = val(k) || '—';
+			var v = k === 'phone' ? (digits(val('phone')) ? maskPhone(digits(val('phone'))) : '') : val(k);
+			v = v || '—';
 			if (animate && lastTicket[k] !== undefined && lastTicket[k] !== v && !reduceMotion) {
 				dd.classList.remove('is-new');
 				void dd.offsetWidth;
