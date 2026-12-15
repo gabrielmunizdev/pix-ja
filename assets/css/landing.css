@@ -662,14 +662,22 @@
 /* ficha ao vivo (desktop) */
 .pj-ticket { display: none; }
 @media (min-width: 1020px) {
-	.pj-form__grid { grid-template-columns: minmax(0, 1fr) 340px; gap: 2.5rem; }
-	.pj-ticket {
-		display: block;
-		position: sticky;
-		top: 6rem;
+	/* formulário e ficha num painel só: uma borda externa, um divisor de 1px, mesma altura */
+	.pj-form__grid {
+		grid-template-columns: minmax(0, 1fr) 340px;
+		gap: 0;
+		align-items: stretch;
 		border: 1px solid var(--pj-line);
 		border-radius: var(--pj-radius);
 		background: var(--pj-black);
+		overflow: hidden;
+	}
+	.pj-form__grid > .pj-wizard { border: 0; border-radius: 0; }
+	.pj-ticket {
+		display: flex;
+		flex-direction: column;
+		border-left: 1px solid var(--pj-line);
+		background: #080808;
 		font-variant-numeric: tabular-nums;
 	}
 }
@@ -714,6 +722,7 @@
 .pj-ticket__rows dd.is-new { animation: pj-flash 520ms var(--pj-ease); }
 @keyframes pj-flash { from { color: var(--pj-lime); } to { color: var(--pj-white); } }
 .pj-ticket__foot {
+	margin-top: auto;
 	display: flex;
 	align-items: center;
 	gap: 0.75rem;
